@@ -69,3 +69,8 @@
 - 2026-12-20: Goal 1 done. First real run of `src/classify.ts` on Cal Oct-2026: end_turn after 3 turns,
   25/25 classified, 1 rejected tool call (model recovered), needs_review 9/25, other 1.
   Next (goal 2): user reads the run, marks wrong categories, and we sort failures into types.
+- 2026-12-20: Goal 2 started — user read run 1: of 9 needs_review only 2 were wrong (over-cautious flag);
+  the `other` one should be shopping (genuinely ambiguous); merchant extraction OK.
+  Open: how many UNflagged transactions were wrong? Rejected calls are now printed.
+  Interview Q "25/25 classified — does it work?": user separated "ran to completion" from
+  "classified well". Critique: right split; missing *how* to know (gold labels → accuracy, several runs).
