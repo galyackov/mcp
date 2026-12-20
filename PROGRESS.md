@@ -33,3 +33,8 @@
 - 2026-12-20: Design decision (user): several small tools (`add_table`, `add_page`, `add_payment`)
   instead of one `submit_spec` — reason: to learn a real loop. Accepted costs: more model calls,
   need a max-turns cap and an explicit end condition.
+- 2026-12-20: Product change (user decision): the app-spec agent felt too abstract to judge.
+  New agent under test: **expense classifier** — free-text expenses ("coffee 18, Rav-Kav 50,
+  Netflix 55") → tools put each expense in a category from a fixed list and compute totals.
+  `src/agent.ts` (spec tools) is now obsolete. CLAUDE.md "What we build" needs updating.
+  Next: design categories, tools and the loop for the new agent.
