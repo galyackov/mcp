@@ -27,5 +27,6 @@
   Read the first run: (1) answer truncated (`stop_reason: "max_tokens"`) — first code check;
   (2) free text instead of a spec — no `system` prompt, no structure.
   Tutor cleaned up the file at user's request (warn + non-zero exit code on truncation).
-  Interview question still open: "how do you know a fluent answer is wrong without a human reading it?"
+  Interview Q "how do you know a fluent answer is wrong without a human?" — user answered "LLM judge";
+  critique: skipped code checks, and who checks the judge? (goals 3 and 5).
   Next: goal 1, step 1 — give the model a tool and run the agent loop.
