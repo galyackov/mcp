@@ -23,26 +23,30 @@ function toNumber(s: string): number {
   return Number(s.replace(/,/g, ""));
 }
 
-export function parseStatement(raw: string): Transaction[] {
+function clean(s: string): string {
+  return s.replace(AMOUNT, "").replace(DATE, "").replace(/\s+/g, " ").trim();
+}
+
+// How many lines after an amounts-only line we look for its date.
+const MAX_SPLIT_DISTANCE = 3;
+
+export type ParseResult = {
+  transactions: Transaction[];
+  warnings: string[]; // lines that looked like money but were not used — never skip silently
+};
+
+export function parseStatement(raw: string): ParseResult {
   const lines = raw.replace(DIRECTION_MARKS, "").split("\n");
   const transactions: Transaction[] = [];
+  const warnings: string[] = [];
 
-  for (const line of lines) {
-    const date = line.match(DATE);
-    if (!date) continue; // headers, continuation lines, statement total
+  // A transaction split over lines: amounts on one line, date + merchant a few lines later
+  // (happens when the bank's side banner is printed next to the row).
+  let pending: { amounts: RegExpExecArray[]; lineNo: number; between: string[] } | null = null;
 
-    const amounts = [...line.matchAll(AMOUNT)];
-    if (amounts.length !== 2) continue; // a transaction line has charged + original amount
-
+  const push = (amounts: RegExpExecArray[], date: RegExpMatchArray, description: string) => {
     const [charged, original] = amounts; // pdftotext prints the charged amount first
     const [, dd, mm, yyyy] = date;
-
-    const description = line
-      .replace(AMOUNT, "")
-      .replace(DATE, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
     transactions.push({
       date: `${yyyy}-${mm}-${dd}`,
       chargedAmount: toNumber(charged[2]),
@@ -50,9 +54,35 @@ export function parseStatement(raw: string): Transaction[] {
       currency: CURRENCY[original[1]],
       description,
     });
-  }
+  };
 
-  return transactions;
+  lines.forEach((line, i) => {
+    const lineNo = i + 1;
+    const date = line.match(DATE);
+    const amounts = [...line.matchAll(AMOUNT)];
+
+    if (pending && lineNo - pending.lineNo > MAX_SPLIT_DISTANCE) {
+      warnings.push(`line ${pending.lineNo}: amounts without a date nearby — dropped`);
+      pending = null;
+    }
+
+    if (date && amounts.length === 2) {
+      push(amounts, date, clean(line)); // normal one-line transaction
+    } else if (!date && amounts.length === 2) {
+      if (pending) warnings.push(`line ${pending.lineNo}: amounts without a date — dropped`);
+      pending = { amounts, lineNo, between: [] };
+    } else if (date && amounts.length === 0 && pending) {
+      push(pending.amounts, date, clean([...pending.between, line].join(" ")));
+      pending = null;
+    } else if (pending) {
+      pending.between.push(line);
+    } else if (amounts.length > 0 && !/סה"כ/.test(line)) {
+      warnings.push(`line ${lineNo}: has an amount but is not a transaction`);
+    }
+  });
+
+  if (pending) warnings.push(`line ${pending.lineNo}: amounts without a date — dropped`);
+  return { transactions, warnings };
 }
 
 // Sum in agorot (whole numbers) to avoid 0.1 + 0.2 = 0.30000000000000004.
@@ -69,8 +99,9 @@ if (import.meta.main) {
     process.exit(1);
   }
 
-  const transactions = parseStatement(readFileSync(path, "utf8"));
+  const { transactions, warnings } = parseStatement(readFileSync(path, "utf8"));
   console.table(transactions);
+  for (const w of warnings) console.warn("WARNING:", w);
 
   const total = totalCharged(transactions);
   console.log(`${transactions.length} transactions, total charged: ${total.toFixed(2)}`);
