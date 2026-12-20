@@ -30,3 +30,6 @@
   Interview Q "how do you know a fluent answer is wrong without a human?" — user answered "LLM judge";
   critique: skipped code checks, and who checks the judge? (goals 3 and 5).
   Next: goal 1, step 1 — give the model a tool and run the agent loop.
+- 2026-12-20: Design decision (user): several small tools (`add_table`, `add_page`, `add_payment`)
+  instead of one `submit_spec` — reason: to learn a real loop. Accepted costs: more model calls,
+  need a max-turns cap and an explicit end condition.
