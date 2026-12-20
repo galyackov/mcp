@@ -58,3 +58,11 @@
   Critique: deterministic ≠ correct (the parser missed 39.98 every time); trust comes from the
   independent check. Good idea from user: repeated runs + flag source errors (double charges).
   Next: categories list + tools for the classifier, then the agent loop (goal 1).
+- 2026-12-20: Classifier design (user decisions):
+  categories: groceries, restaurants, housing, communication, subscriptions, travel, transport,
+  shopping, health, transfers, other. Category by merchant type, not place (restaurant in Italy =
+  restaurants). `other` only when nothing fits; after 4-5 runs review what lands in `other` for
+  a missing category (model may propose, user decides; a category change = a versioned change).
+  Transactions go in the first message (small, always needed). Tool `classify_transaction`
+  (id, category, merchant, needs_review, reason), one call per transaction, parallel calls allowed.
+  Code rejects unknown category / unknown id / duplicate id; after the loop, check all ids classified.
