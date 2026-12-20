@@ -20,3 +20,6 @@
   (empty value). Lesson learned the hard way: a key was pasted into a file name, GitHub push
   protection blocked the push; the key was exposed in chat and must be revoked.
   Next: goal 1, step 0 — `package.json`, install SDK, one model call.
+- 2026-12-20: `package.json` (`"type": "module"`), SDK `@anthropic-ai/sdk@1.23.0` installed,
+  `node_modules` ignored. Fixed invalid JSON (missing comma, duplicate `type`).
+  Next: get `node -v`, decide how to run TypeScript, write first model call.
