@@ -1,7 +1,7 @@
 # Progress
 
 ## Goals
-- [ ] 1. Agent loop: the model picks a tool, code runs it, the model sees the result
+- [x] 1. Agent loop: the model picks a tool, code runs it, the model sees the result
 - [ ] 2. Read agent runs and sort the failures into types
 - [ ] 3. Turn failure types into evals (code checks first, LLM judge only where code cannot check)
 - [ ] 4. Run each case several times and explain why one run is not enough
@@ -66,3 +66,6 @@
   Transactions go in the first message (small, always needed). Tool `classify_transaction`
   (id, category, merchant, needs_review, reason), one call per transaction, parallel calls allowed.
   Code rejects unknown category / unknown id / duplicate id; after the loop, check all ids classified.
+- 2026-12-20: Goal 1 done. First real run of `src/classify.ts` on Cal Oct-2026: end_turn after 3 turns,
+  25/25 classified, 1 rejected tool call (model recovered), needs_review 9/25, other 1.
+  Next (goal 2): user reads the run, marks wrong categories, and we sort failures into types.
