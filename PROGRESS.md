@@ -42,3 +42,11 @@
   money goes, find subscriptions and double charges. Measure = user labels ~100 transactions
   (gold set). Private data stays out of git (`data/` in `.gitignore`). Two sources → normalize
   both into one common format in code before the model sees anything.
+- 2026-12-20: Exports are PDF only. `pdftotext -layout` gives readable Hebrew. Found: invisible
+  bidi marks (U+202A/B/C) around text; merchant/branch/details mixed by RTL order; foreign-currency
+  rows have continuation lines; statement total line "סה"כ לתאריך ₪ 7,915.60" (Cal, 15/10/26).
+  User decisions: code extracts date + charged amount + transaction amount/currency, rest of the
+  line is `description`; drop continuation lines; totals use charged amount (installments!);
+  Bit transfers to people = category "transfers"; issuer branch (ענף) NOT shown to the model
+  (avoid copying) — but it leaks into `description`, and it can serve as a baseline.
+  Reconciliation check: sum of charged amounts must equal the statement total.
