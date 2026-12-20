@@ -11,3 +11,8 @@
 
 ## Log
 - 2026-12-17: Project set up (CLAUDE.md, PROGRESS.md). Starting goal 1.
+- 2026-12-20: Decisions: model `claude-haiku-5-5`; official SDK `@anthropic-ai/sdk`
+  (tutor also shows what the SDK does under the hood: headers, retries, types).
+  API key lives in env var `ANTHROPIC_API_KEY` on the cloud environment `mcp`
+  (needs a new session in that environment). Local learning: `.env` + `.gitignore` + `.env.example`.
+  Next: goal 1, step 0 — one model call, no tools.
