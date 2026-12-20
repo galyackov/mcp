@@ -16,9 +16,25 @@ The user wants to answer from something they built, broke and fixed themselves.
   Has not gone deep into agent architecture. Connect new ideas to that experience.
 
 ## What we build
-A small agent that takes a business idea in plain words ("I teach piano, $40 a
-lesson") and turns it into a simple app spec: tables, pages and payments.
-It does not create a real app. The agent is the thing under test; **the evals are the point.**
+An **expense classifier agent** that works on the user's real credit card transactions
+(Isracard and Cal exports). It puts each transaction in a category from a fixed list,
+computes totals per category and month, and finds subscriptions and double charges.
+The agent is the thing under test; **the evals are the point.**
+
+Why this agent: the user can judge every answer, and most checks can be done by code.
+- Gold set: the user labels ~100 real transactions with the correct category.
+- Code checks: category accuracy vs. labels, exact totals, subscriptions found.
+- LLM judge only where code cannot check (e.g. is the explanation for a category sensible).
+
+Architecture rule: **anything with one right answer is done by code, the model only does
+judgement.** Code reads the files, normalizes both sources into one format and computes sums.
+The model picks categories and spots patterns, using tools. So a wrong amount is a code bug,
+a wrong category is a model failure.
+
+Privacy: transaction files live in `data/`, which is in `.gitignore` and must never be
+committed. Transactions sent to the model go to Anthropic's API.
+
+(Earlier idea, dropped: an app-spec agent; `src/agent.ts` is left over from it.)
 
 ## Learning goals (tracked in PROGRESS.md)
 1. Write an agent loop: the model picks a tool, code runs it, the model sees the result.
