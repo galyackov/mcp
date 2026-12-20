@@ -74,3 +74,8 @@
   Open: how many UNflagged transactions were wrong? Rejected calls are now printed.
   Interview Q "25/25 classified — does it work?": user separated "ran to completion" from
   "classified well". Critique: right split; missing *how* to know (gold labels → accuracy, several runs).
+- 2026-12-20: Gold set setup (user decision: prefilled template + 10 blind rows to measure anchoring).
+  `parse.ts` adds a stable `key` (date|amount|description#n). `classify.ts` saves every run to
+  `data/runs/<time>.json` (input, system prompt, turns, usage, rejected calls, results).
+  `src/make-gold.ts` builds `data/gold.csv` from a run (never overwrites existing labels).
+  Next: user runs classify once, builds gold.csv, labels it in Excel.

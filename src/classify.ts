@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseStatement } from "./parse.ts";
 
 const MODEL = "claude-haiku-5-5";
@@ -28,6 +28,7 @@ type Classification = {
 };
 
 // ---------- input ----------
+const startedAt = new Date().toISOString().replace(/[:.]/g, "-");
 const path = process.argv[2] ?? "data/cal.txt";
 const { transactions, warnings } = parseStatement(readFileSync(path, "utf8"));
 if (warnings.length > 0) {
@@ -77,7 +78,8 @@ const list = transactions
 const client = new Anthropic();
 const messages: Anthropic.MessageParam[] = [{ role: "user", content: list }];
 const results = new Map<number, Classification>();
-let rejected = 0;
+const rejectedCalls: { turn: number; input: unknown; error: string }[] = [];
+const usage = { input_tokens: 0, output_tokens: 0 };
 let turns = 0;
 let stoppedBy = "max_turns";
 
@@ -102,6 +104,8 @@ for (let turn = 1; turn <= MAX_TURNS; turn++) {
     messages,
   });
   messages.push({ role: "assistant", content: response.content });
+  usage.input_tokens += response.usage.input_tokens;
+  usage.output_tokens += response.usage.output_tokens;
 
   const toolUses = response.content.filter((b) => b.type === "tool_use");
   console.log(
@@ -119,7 +123,7 @@ for (let turn = 1; turn <= MAX_TURNS; turn++) {
     const input = block.input as Classification; // a promise to TypeScript, not a check — check() does that
     const error = check(input);
     if (error) {
-      rejected++;
+      rejectedCalls.push({ turn, input, error });
       console.warn(`  REJECTED (turn ${turn}): ${JSON.stringify(input)} -> ${error}`);
       toolResults.push({ type: "tool_result", tool_use_id: block.id, content: error, is_error: true });
     } else {
@@ -150,9 +154,28 @@ const other = [...results.values()].filter((r) => r.category === "other").length
 const review = [...results.values()].filter((r) => r.needs_review).length;
 
 console.log(`stopped by: ${stoppedBy} after ${turns} turn(s)`);
-console.log(`classified ${results.size}/${transactions.length}, rejected calls: ${rejected}`);
+console.log(`classified ${results.size}/${transactions.length}, rejected calls: ${rejectedCalls.length}`);
 console.log(`needs_review: ${review}, other: ${other}`);
 if (missing.length > 0) {
   console.error(`MISSING: ids never classified: ${missing.join(", ")}`);
   process.exitCode = 1;
 }
+
+// ---------- save the run ----------
+// Everything needed to read, compare or replay this run later. data/ is private (in .gitignore).
+const run = {
+  startedAt,
+  model: MODEL,
+  input: path,
+  categories: CATEGORIES,
+  system,
+  stoppedBy,
+  turns,
+  usage,
+  rejectedCalls,
+  results: transactions.map((t, id) => ({ ...t, ...(results.get(id) ?? { category: "MISSING" }), id })),
+};
+mkdirSync("data/runs", { recursive: true });
+const runFile = `data/runs/${startedAt}.json`;
+writeFileSync(runFile, JSON.stringify(run, null, 2));
+console.log(`saved: ${runFile}`);

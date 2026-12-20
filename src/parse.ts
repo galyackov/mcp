@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 export type Transaction = {
+  key: string; // stable id: date|amount|description#n (n counts identical rows) — does not depend on row order
   date: string; // ISO, e.g. "2026-08-25"
   chargedAmount: number; // what is charged this month, in ILS
   originalAmount: number; // the full deal amount, in its own currency
@@ -48,6 +49,7 @@ export function parseStatement(raw: string): ParseResult {
     const [charged, original] = amounts; // pdftotext prints the charged amount first
     const [, dd, mm, yyyy] = date;
     transactions.push({
+      key: "", // filled in at the end, once all rows are known
       date: `${yyyy}-${mm}-${dd}`,
       chargedAmount: toNumber(charged[2]),
       originalAmount: toNumber(original[2]),
@@ -82,6 +84,17 @@ export function parseStatement(raw: string): ParseResult {
   });
 
   if (pending) warnings.push(`line ${pending.lineNo}: amounts without a date — dropped`);
+
+  // Stable keys. Two identical rows (same date, amount, description) get #1 and #2 —
+  // which is also exactly what a double charge looks like.
+  const seen = new Map<string, number>();
+  for (const t of transactions) {
+    const base = `${t.date}|${t.chargedAmount.toFixed(2)}|${t.description}`;
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    t.key = `${base}#${n}`;
+  }
+
   return { transactions, warnings };
 }
 
