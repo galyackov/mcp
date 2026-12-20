@@ -50,3 +50,11 @@
   Bit transfers to people = category "transfers"; issuer branch (ענף) NOT shown to the model
   (avoid copying) — but it leaks into `description`, and it can serve as a baseline.
   Reconciliation check: sum of charged amounts must equal the statement total.
+- 2026-12-20: `src/parse.ts` (tutor wrote it at user's request): Cal statement text → 25 transactions,
+  total 7,915.60 = statement total (OK). Reconciliation caught a real bug first: a row split over
+  3 lines by the bank's side banner (39.98 missing). Fix: join split rows; warn instead of silently
+  skipping. Isracard format not handled yet.
+  Interview Q "agent failure or bad input?" — user: "parsing is deterministic so I trust it".
+  Critique: deterministic ≠ correct (the parser missed 39.98 every time); trust comes from the
+  independent check. Good idea from user: repeated runs + flag source errors (double charges).
+  Next: categories list + tools for the classifier, then the agent loop (goal 1).
