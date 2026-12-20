@@ -120,6 +120,7 @@ for (let turn = 1; turn <= MAX_TURNS; turn++) {
     const error = check(input);
     if (error) {
       rejected++;
+      console.warn(`  REJECTED (turn ${turn}): ${JSON.stringify(input)} -> ${error}`);
       toolResults.push({ type: "tool_result", tool_use_id: block.id, content: error, is_error: true });
     } else {
       results.set(input.id, input);
