@@ -38,3 +38,7 @@
   Netflix 55") → tools put each expense in a category from a fixed list and compute totals.
   `src/agent.ts` (spec tools) is now obsolete. CLAUDE.md "What we build" needs updating.
   Next: design categories, tools and the loop for the new agent.
+- 2026-12-20: Decided: real transactions from Isracard and Cal exports. Value = know where the
+  money goes, find subscriptions and double charges. Measure = user labels ~100 transactions
+  (gold set). Private data stays out of git (`data/` in `.gitignore`). Two sources → normalize
+  both into one common format in code before the model sees anything.
