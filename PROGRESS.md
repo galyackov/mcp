@@ -16,3 +16,7 @@
   API key lives in env var `ANTHROPIC_API_KEY` on the cloud environment `mcp`
   (needs a new session in that environment). Local learning: `.env` + `.gitignore` + `.env.example`.
   Next: goal 1, step 0 — one model call, no tools.
+- 2026-12-20: User cloned the repo locally and pushed `.gitignore` (`.env`) and `.env.example`
+  (empty value). Lesson learned the hard way: a key was pasted into a file name, GitHub push
+  protection blocked the push; the key was exposed in chat and must be revoked.
+  Next: goal 1, step 0 — `package.json`, install SDK, one model call.
